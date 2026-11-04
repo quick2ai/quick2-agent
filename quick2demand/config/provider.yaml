@@ -1,0 +1,60 @@
+# Data provider: Bright Data, the single v1 provider (decided Nov 3, 2026).
+# The adapter is thin on purpose: the normalized Voice Record schema lets a second provider
+# or RSS replace any source. Keep provider-specific knowledge here, not in the engine.
+#
+# Credentials come from the environment, never from this file:
+#   BRIGHTDATA_API_KEY          Control Panel > Account Settings
+#   BRIGHTDATA_UNLOCKER_ZONE    Web Unlocker zone name
+#   BRIGHTDATA_SERP_ZONE        SERP API zone name
+#   SLACK_WEBHOOK_URL           optional; spend alerts and failed runs post here
+brightdata:
+  base_url: https://api.brightdata.com
+  request_timeout_s: 90
+  dataset_timeout_s: 600
+
+  # VERIFY before the first run (PRD: "verify current rates before the first run").
+  # These are placeholders used only for the spend guard's projection; the actual
+  # charge per run is taken from the account's usage endpoint when available.
+  unit_cost_usd:
+    serp_request: 0.0015       # SERP API is billed per 1,000 successful requests
+    unlocker_request: 0.0015   # Web Unlocker is billed per 1,000 successful requests
+    dataset_record: 0.0015     # Web Scraper API is billed per record
+
+  # Pre-built scrapers (Web Scraper API). NEVER guess a dataset id: fill these from
+  #   bdata pipelines search "reddit posts"      -> dataset_id + collect method
+  # and leave null until then. A null entry makes the adapter fall back to SERP discovery
+  # plus Web Unlocker markdown for that source.
+  datasets:
+    reddit_posts:      {dataset_id: null, method: collect_by_url}
+    reddit_comments:   {dataset_id: null, method: collect_by_url}
+    youtube_comments:  {dataset_id: null, method: collect_by_url}
+    x_posts:           {dataset_id: null, method: collect_by_url}
+    linkedin_posts:    {dataset_id: null, method: collect_by_url}
+    app_store_reviews: {dataset_id: null, method: collect_by_url}
+    g2_reviews:        {dataset_id: null, method: collect_by_url}
+    product_hunt:      {dataset_id: null, method: collect_by_url}
+
+  # SERP discovery: how many keyword queries per target and result pages per query.
+  # Keep small; every request is billed. 500 records per pack is the Phase 0 bar.
+  discovery:
+    keywords_per_target: 6
+    pages_per_query: 1
+    gl: us
+    hl: en
+
+# Source-specific search scaffolds. {target} and {keyword} are substituted.
+# Sources with no site scaffold use a plain keyword query.
+site_scaffold:
+  reddit:  'site:reddit.com/{target} "{keyword}"'
+  hn:      'site:news.ycombinator.com "{keyword}"'
+  g2:      'site:g2.com/products "{target}" "{keyword}"'
+  capterra: 'site:capterra.com "{target}" "{keyword}"'
+  forum:   'site:{target} "{keyword}"'
+  news:    '"{target}" "{keyword}"'
+  youtube: 'site:youtube.com "{target}" "{keyword}"'
+  github:  'site:github.com "{target}" issues "{keyword}"'
+  product_hunt: 'site:producthunt.com "{keyword}"'
+  x:       'site:x.com "{keyword}"'
+  linkedin: 'site:linkedin.com/posts "{keyword}"'
+  app_store: 'site:apps.apple.com "{target}" reviews'
+  events:  '"{target}" "{keyword}"'

@@ -1,0 +1,30 @@
+[project]
+name = "quick2demand"
+version = "0.1.0"
+description = "Quick2Demand: demand intelligence engine. Public complaints and praise in, ranked evidence-backed build decisions out."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "pyyaml>=6.0",
+  "jsonschema>=4.0",
+  "psycopg[binary]>=3.1",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+provider = ["brightdata-sdk>=1.0"]
+
+[project.scripts]
+q2d = "q2d.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["q2d*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

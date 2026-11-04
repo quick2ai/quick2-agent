@@ -1,0 +1,128 @@
+# Sub-pack 1b: Developer tooling (added Nov 3, 2026)
+# Same engine as pack 1, separate themes so developer pain never swamps business-user pain.
+# Weekly cadence until packs 1 and 2 pass the Phase 1 gate, then nightly.
+pack_id: dev-tooling
+name: AI Developer Tooling
+version: "0.1"
+status: seeded
+parent_pack_id: ai-tools-adoption
+cadence_default: weekly
+boundary: >-
+  Developers and builders using AI coding tools. Public data only. Themes are kept
+  separate from pack 1 by design.
+
+taxonomy:
+  industry_id: ai-software-tools
+  subindustry_ids:
+    - developer-tools-vibe-coding
+  naics: ["513210", "541511"]
+
+sources:
+  - source: reddit
+    targets: [r/cursor, r/replit, r/ClaudeAI, r/LocalLLaMA, r/vibecoding]
+    cadence: weekly
+    record_cap_per_run: 300
+  - source: hn
+    targets: ["comments on posts matching the keyword set"]
+    cadence: weekly
+    record_cap_per_run: 150
+  - source: x
+    targets: ["keyword set, replies included"]
+    cadence: weekly
+    record_cap_per_run: 150
+    notes: Exclude accounts over 100k followers.
+  - source: github
+    targets: ["public issues on the tracked products"]
+    cadence: weekly
+    record_cap_per_run: 150
+  - source: product_hunt
+    targets: ["comments on AI dev tool launches"]
+    cadence: weekly
+    record_cap_per_run: 50
+  - source: forum
+    targets: [forum.cursor.com, community.openai.com, discuss.ai.google.dev]
+    cadence: weekly
+    record_cap_per_run: 150
+
+keywords:
+  seed:
+    - "context window"
+    - "rate limit"
+    - "token cost"
+    - "broke my"
+    - "agent loop"
+    - "vibe coding"
+    - "deploy"
+    - "env vars"
+    - "can't debug"
+    - "switched to"
+    - "worth the"             # + price at query time
+    - "usage limit"
+    - "cancelled my"
+    - "quota"
+  exclude: ["AGI", "benchmark leaderboard", "model release"]
+  author_exclusions:
+    max_followers: 100000
+
+products:
+  - {canonical: Cursor, aliases: ["Cursor Pro", "Cursor Ultra"], vendor: Anysphere}
+  - {canonical: Replit, aliases: ["Replit Agent"], vendor: Replit}
+  - {canonical: Claude Code, aliases: ["Claude Max"], vendor: Anthropic}
+  - {canonical: Codex, aliases: ["OpenAI Codex", "Codex CLI"], vendor: OpenAI}
+  - {canonical: GitHub Copilot, aliases: [Copilot, "Copilot agent"], vendor: GitHub}
+  - {canonical: Windsurf, aliases: [Codeium], vendor: Cognition}
+  - {canonical: Lovable, aliases: [], vendor: Lovable}
+  - {canonical: Bolt, aliases: ["bolt.new"], vendor: StackBlitz}
+  - {canonical: v0, aliases: ["v0.dev"], vendor: Vercel}
+  - {canonical: Devin, aliases: [], vendor: Cognition}
+
+feature_glossary:
+  - {canonical: usage limits and pricing, synonyms: ["rate limit", "usage limit", quota, "token cost", pricing, "plan change", "weekly limit"]}
+  - {canonical: context handling, synonyms: ["context window", "loses context", memory, "forgets"]}
+  - {canonical: agent reliability, synonyms: ["agent loop", "broke my", "deleted", "wrong file", "hallucinated"]}
+  - {canonical: deployment, synonyms: [deploy, hosting, "env vars", secrets, "production"]}
+  - {canonical: debugging, synonyms: ["can't debug", "stack trace", logs, errors]}
+  - {canonical: sandbox and permissions, synonyms: [sandbox, permissions, "can't access", "blocked"]}
+  - {canonical: switching, synonyms: ["switched to", "moved to", "cancelled my", "replaced"]}
+  - {canonical: model choice, synonyms: ["model selection", "which model", "default model", "downgraded"]}
+
+personas:
+  - {id: solo_developer, description: Professional developer working alone or on a small team, markers: ["my repo", "my project", "freelance", "client"]}
+  - {id: indie_hacker, description: Builds and ships products solo for revenue, markers: [MRR, "my SaaS", "launched", "side project"]}
+  - {id: engineering_lead, description: Leads a team and owns tool spend, markers: ["my team", "our engineers", "we standardized", "seats"]}
+  - {id: non_technical_builder, description: Builds apps without a coding background, markers: ["I'm not a developer", "no-code", "non-technical", "vibe coded"]}
+  - {id: platform_devops, description: "Runs infra, CI/CD, and environments", markers: [CI, Kubernetes, Docker, "pipeline", "infra"]}
+
+ontology:
+  - context window
+  - token
+  - rate limit
+  - agent
+  - MCP
+  - CLI
+  - IDE
+  - repo
+  - CI/CD
+  - env var
+  - sandbox
+  - diff
+
+score:
+  weights: {frequency: 0.20, velocity: 0.15, intensity: 0.15, wtp: 0.20, solution_gap: 0.15, reach: 0.15}
+  gate: {min_records: 25, min_sources: 5, min_personas: 3, min_wtp: 3, max_source_share: 0.60}
+  reach_source_denominator: 9
+
+outcome_signals:
+  - "time to first deploy"
+  - "bugs shipped"
+  - "cost per task"
+  - "hours saved"
+  - "would pay for"
+  - "$/month"
+  - "per month"
+  - "cancelled"
+
+expected_themes:
+  - Unpredictable usage limits on paid plans
+  - Agent sandbox limits stall work
+  - Silent model downgrades and plan changes

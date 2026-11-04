@@ -1,0 +1,39 @@
+# Opportunity Score defaults. Packs override any of these in their own `score:` block.
+# Components are normalized 0..1 within the pack, then weighted. Score = 100 * sum(w_i * x_i).
+# Willingness to pay and solution gap carry 35% together so loud complaints with a known fix
+# do not float to the top.
+weights:
+  frequency: 0.20      # log(1 + records in last 90 days), scaled to the pack's top theme
+  velocity: 0.15       # 7-day daily mentions / prior 28-day daily avg, capped at 3x, over 3
+  intensity: 0.15      # mean pain_severity / 5 over complaint, feature_request, switching, workaround
+  wtp: 0.20            # share with willingness_to_pay or switching intent, or an outcome claim
+  solution_gap: 0.15   # 1 - share of records that name a product as solving the need
+  reach: 0.15          # avg(distinct sources / 9, distinct personas / pack persona count)
+
+gate:                  # all required before a theme earns a working-backwards pass
+  min_records: 25
+  min_sources: 5
+  min_personas: 3
+  min_wtp: 3
+  max_source_share: 0.60   # no single source/thread above 60% of records
+
+reach_source_denominator: 9
+
+status:
+  emerging_days: 30        # first seen within N days
+  rising_ratio: 1.5        # velocity ratio above
+  declining_ratio: 0.7     # velocity ratio below, two consecutive weekly snapshots
+
+spike:
+  stddev_multiple: 2       # daily mentions above mean + N*stddev of trailing 28 days
+  min_mentions: 5
+
+spend:
+  alert_usd: 200           # Slack alert
+  monthly_cap_usd: 300     # Phase 1 hard cap across all packs
+  per_record_review_at: phase_1_gate
+
+retention:
+  raw_text_days: 180
+  records_years: 2
+  themes: forever

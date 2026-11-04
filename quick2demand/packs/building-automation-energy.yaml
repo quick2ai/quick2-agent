@@ -1,0 +1,185 @@
+# Launch Pack 2: Building Automation & Energy
+# The enterprise proof: small communities, expert voices, six-figure purchases.
+# Weights shift toward Intensity and Willingness to pay; gate drops to 15 records.
+pack_id: building-automation-energy
+name: Building Automation & Energy
+version: "0.1"
+status: seeded
+cadence_default: nightly
+boundary: >-
+  PUBLIC DATA ONLY. Nothing from Siemens internal systems, customer lists, or
+  confidential roadmaps enters this pack or this product. Products are named only
+  as they appear in public sources. Former colleagues are door-openers to a formal
+  pilot, never informal design partners.
+
+taxonomy:
+  industry_id: building-automation-energy
+  subindustry_ids:
+    - bms-bas
+    - hvac-controls
+    - energy-management-analytics
+    - lighting-shading
+    - fire-life-safety
+    - access-control-security
+    - smart-buildings-digital-twins
+    - ev-charging-distributed-energy
+  naics: ["238220", "334512", "541330", "561210", "221118"]
+
+sources:
+  - source: reddit
+    targets: [r/BuildingAutomation, r/HVAC, r/hvacadvice, r/PLC, r/FacilityManagement, r/energy, r/solar]
+    cadence: nightly
+    record_cap_per_run: 200
+  - source: forum
+    targets: ["HVAC-Talk", "Niagara Community forum", ControlTrends, "AutomatedBuildings.com comments"]
+    cadence: weekly
+    record_cap_per_run: 150
+  - source: g2
+    targets: ["building maintenance", "energy management", "facility management", CMMS, "IoT platform"]
+    cadence: weekly
+    record_cap_per_run: 100
+  - source: capterra
+    targets: ["building maintenance", "energy management", "facility management", CMMS, "IoT platform"]
+    cadence: weekly
+    record_cap_per_run: 100
+  - source: youtube
+    targets: ["Smart Buildings Academy", "controls-tech channels", "energy-management channels"]
+    cadence: weekly
+    record_cap_per_run: 150
+  - source: linkedin
+    targets: ["public posts and comments matching the keyword set"]
+    cadence: weekly
+    record_cap_per_run: 100
+    notes: Captured through the provider only. Never direct.
+  - source: news
+    targets: ["ACHR News", "Consulting-Specifying Engineer", "Facility Executive", "Smart Buildings Magazine"]
+    cadence: weekly
+    record_cap_per_run: 100
+    notes: Comments and reader forums, plus article text for tone.
+  - source: events
+    targets: ["AHR Expo", "ASHRAE sessions"]
+    cadence: event_weeks
+    record_cap_per_run: 200
+    notes: X and LinkedIn chatter during event weeks.
+
+keywords:
+  seed:
+    - BACnet
+    - integration
+    - points
+    - trending
+    - "alarm fatigue"
+    - graphics
+    - licensing
+    - "vendor lock"
+    - proprietary
+    - Niagara
+    - commissioning
+    - FDD
+    - analytics
+    - kWh
+    - "demand charge"
+    - retrofit
+    - cybersecurity
+    - "remote access"
+    - "service contract"
+    - techs
+  exclude: ["residential thermostat", "Nest", "Ecobee", "home assistant hobby"]
+
+products:
+  - {canonical: Siemens Desigo CC, aliases: [Desigo, "Desigo CC"], vendor: Siemens}
+  - {canonical: Siemens Building X, aliases: ["Building X"], vendor: Siemens}
+  - {canonical: Johnson Controls Metasys, aliases: [Metasys, JCI], vendor: Johnson Controls}
+  - {canonical: Johnson Controls OpenBlue, aliases: [OpenBlue], vendor: Johnson Controls}
+  - {canonical: Honeywell Forge, aliases: [Forge], vendor: Honeywell}
+  - {canonical: Niagara, aliases: ["Niagara Framework", "Niagara 4", Tridium, JACE], vendor: Tridium}
+  - {canonical: Schneider EcoStruxure, aliases: [EcoStruxure, "EcoStruxure Building Operation", EBO, SmartStruxure], vendor: Schneider Electric}
+  - {canonical: Trane Tracer, aliases: [Tracer, "Tracer SC", "Tracer Ensemble"], vendor: Trane}
+  - {canonical: Carrier Abound, aliases: [Abound, "i-Vu"], vendor: Carrier}
+  - {canonical: Automated Logic WebCTRL, aliases: [WebCTRL, ALC], vendor: Automated Logic}
+  - {canonical: Distech, aliases: ["Distech Controls", EC-Net], vendor: Distech}
+  - {canonical: Delta Controls, aliases: [enteliWEB, "Delta"], vendor: Delta Controls}
+  - {canonical: Reliable Controls, aliases: [RC-Studio, "RC-WebView"], vendor: Reliable Controls}
+  - {canonical: KMC, aliases: ["KMC Controls", "KMC Commander"], vendor: KMC}
+  - {canonical: SkySpark, aliases: [SkyFoundry], vendor: SkyFoundry}
+  - {canonical: Clockworks, aliases: ["Clockworks Analytics"], vendor: Clockworks}
+  - {canonical: BrainBox AI, aliases: [BrainBox], vendor: BrainBox AI}
+  - {canonical: Facilio, aliases: [], vendor: Facilio}
+  - {canonical: Willow, aliases: ["Willow Twin"], vendor: Willow}
+
+feature_glossary:
+  - {canonical: open integration, synonyms: [BACnet, Modbus, "open protocol", interoperability, "third-party integration", "closed protocol", "proprietary"]}
+  - {canonical: licensing and lock-in, synonyms: [licensing, "license", "vendor lock", "lock-in", "dealer only", "authorized branch"]}
+  - {canonical: alarm management, synonyms: ["alarm fatigue", "alarm noise", "nuisance alarms", "alarm flood"]}
+  - {canonical: graphics and UI, synonyms: [graphics, UI, dashboard, "user interface", "dated"]}
+  - {canonical: analytics and FDD, synonyms: [FDD, analytics, "fault detection", "actionable", "insights"]}
+  - {canonical: remote access, synonyms: ["remote access", VPN, "remote diagnostics", "cloud connect"]}
+  - {canonical: commissioning, synonyms: [commissioning, Cx, "point mapping", "trending", "point-to-point"]}
+  - {canonical: technician availability, synonyms: [techs, "labor shortage", "can't find", "training", "skilled staff"]}
+  - {canonical: energy savings, synonyms: [kWh, "demand charge", "energy savings", "utility bill", "M&V"]}
+  - {canonical: cybersecurity, synonyms: [cybersecurity, "IEC 62443", "network segmentation", "OT security"]}
+  - {canonical: legacy software, synonyms: ["Windows 7", "legacy", "end of life", "old software", "32-bit"]}
+  - {canonical: owner access and credentials, synonyms: ["admin password", "credentials", "own our", "locked out", "backup files"]}
+  - {canonical: service contracts, synonyms: ["service contract", "maintenance agreement", "truck roll", "callback"]}
+
+personas:
+  - {id: controls_technician, description: "Field tech who installs, programs, and services BAS", markers: ["on site", "I program", "my customer's", "service call", "JACE"]}
+  - {id: controls_contractor_si, description: Controls contractor or system integrator who bids and delivers projects, markers: ["we bid", "our shop", "integrator", "we install", "turning down work"]}
+  - {id: facility_manager, description: Runs day-to-day building operations, markers: ["my building", "our campus", "tenants", "work orders"]}
+  - {id: energy_manager, description: Owns utility spend and efficiency programs, markers: [kWh, "utility bill", "demand charge", "M&V", "energy savings"]}
+  - {id: consulting_engineer, description: Specifies systems and reviews submittals, markers: ["we spec", "specification", "submittal", "Division 25", "design"]}
+  - {id: building_owner_asset_manager, description: Owns or manages the asset and its capital, markers: [portfolio, "our properties", "capex", "ROI", "asset"]}
+  - {id: oem_product_manager, description: Product or portfolio lead at a controls OEM, markers: ["our roadmap", "our platform", "our customers ask", "product team"]}
+
+ontology:
+  - BACnet
+  - Modbus
+  - LonWorks
+  - KNX
+  - MQTT
+  - Haystack tagging
+  - BMS
+  - BAS
+  - AHU
+  - VAV
+  - RTU
+  - chiller plant
+  - setpoint
+  - schedule
+  - trend log
+  - FDD
+  - M&V
+  - demand response
+  - Title 24
+  - ASHRAE 90.1
+  - IEC 62443
+  - JACE
+  - supervisory controller
+  - field controller
+  - points
+
+score:
+  # Small communities, six-figure buyers: shift weight from Frequency to Intensity and WTP.
+  weights: {frequency: 0.10, velocity: 0.10, intensity: 0.25, wtp: 0.25, solution_gap: 0.15, reach: 0.15}
+  gate: {min_records: 15, min_sources: 4, min_personas: 3, min_wtp: 3, max_source_share: 0.60}
+  reach_source_denominator: 9
+
+outcome_signals:
+  - kWh
+  - "dollars saved"
+  - "$"
+  - "callbacks"
+  - "commissioning hours"
+  - "truck rolls"
+  - uptime
+  - "occupant complaints"
+  - "service contract"
+  - "we'd pay"
+
+expected_themes:
+  - Integration cost between vendors
+  - Licensing and lock-in resentment
+  - Alarm noise
+  - Graphics and UI dated
+  - Analytics that do not lead to action
+  - Technician shortage driving demand for remote diagnostics

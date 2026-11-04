@@ -1,0 +1,161 @@
+# Launch Pack 1: AI Tools & Adoption
+# Source: Quick2Demand PRD v0.1 (Nov 3, 2026). This pack is a template; copy it to seed a new one.
+pack_id: ai-tools-adoption
+name: AI Tools & Adoption
+version: "0.1"
+status: seeded
+cadence_default: nightly
+boundary: >-
+  Business users trying to get a measurable outcome from AI tools and failing or
+  succeeding. Not AI news, not model benchmarks. Public data only.
+
+taxonomy:
+  industry_id: ai-software-tools
+  subindustry_ids:
+    - ai-assistants-llm-apps
+    - ai-agents-automation
+    - vertical-ai-apps
+  naics: ["513210", "541511", "541512"]
+
+sources:
+  - source: reddit
+    targets: [r/ChatGPT, r/ClaudeAI, r/artificial, r/LocalLLaMA, r/smallbusiness, r/sales, r/Entrepreneur, r/productivity, r/sysadmin]
+    cadence: nightly
+    record_cap_per_run: 300
+  - source: hn
+    targets: ["comments on posts matching the keyword set"]
+    cadence: nightly
+    record_cap_per_run: 150
+  - source: g2
+    targets: ["AI assistants", "AI agents", "workflow automation", "sales AI"]
+    cadence: weekly
+    record_cap_per_run: 100
+  - source: capterra
+    targets: ["AI assistants", "AI agents", "workflow automation", "sales AI"]
+    cadence: weekly
+    record_cap_per_run: 100
+  - source: app_store
+    targets: [ChatGPT, Claude, Microsoft Copilot, Gemini, Perplexity]
+    cadence: weekly
+    record_cap_per_run: 100
+  - source: x
+    targets: ["keyword set, replies included"]
+    cadence: nightly
+    record_cap_per_run: 200
+    notes: Exclude accounts over 100k followers (influencer noise).
+  - source: youtube
+    targets: ["comments on tool-review and tutorial videos matching the keyword set"]
+    cadence: weekly
+    record_cap_per_run: 150
+  - source: product_hunt
+    targets: ["comments on AI tool launches"]
+    cadence: weekly
+    record_cap_per_run: 50
+
+keywords:
+  seed:
+    - "doesn't work for my workflow"
+    - "hallucinat"
+    - "too hard to set up"
+    - "can't connect to my data"
+    - "my team won't use it"
+    - "paying for"            # + tool name at query time
+    - "switched from"
+    - "cancelled"
+    - "ROI"
+    - "saves me"
+    - "hours a week"
+    - "wish it could"
+    - "is there a tool that"
+    - "custom GPT"
+    - "agent"
+    - "automation"
+    - "Copilot"
+    - "Zapier"
+    - "n8n"
+    - "local model"
+  exclude: ["AGI", "doom", "singularity", "model release", "benchmark leaderboard"]
+  author_exclusions:
+    max_followers: 100000
+
+products:
+  - {canonical: ChatGPT, aliases: [GPT-4, GPT-5, "OpenAI", "ChatGPT Business", "ChatGPT Team", "ChatGPT Enterprise"], vendor: OpenAI}
+  - {canonical: Claude, aliases: ["Claude Pro", "Claude Max", "Claude Team", Anthropic], vendor: Anthropic}
+  - {canonical: Gemini, aliases: ["Google Gemini", "Gemini for Workspace", Bard], vendor: Google}
+  - {canonical: Microsoft 365 Copilot, aliases: [Copilot, "M365 Copilot", "Office Copilot"], vendor: Microsoft}
+  - {canonical: Perplexity, aliases: ["Perplexity Pro"], vendor: Perplexity}
+  - {canonical: Notion AI, aliases: [], vendor: Notion}
+  - {canonical: Zapier, aliases: ["Zapier Agents", "Zapier Central"], vendor: Zapier}
+  - {canonical: n8n, aliases: [], vendor: n8n}
+  - {canonical: Make, aliases: [Integromat, "Make.com"], vendor: Celonis}
+  - {canonical: Cursor, aliases: [], vendor: Anysphere}
+  - {canonical: Replit, aliases: ["Replit Agent"], vendor: Replit}
+  - {canonical: Lovable, aliases: [], vendor: Lovable}
+  - {canonical: Salesforce Agentforce, aliases: [Agentforce, "Einstein Copilot"], vendor: Salesforce}
+  - {canonical: HubSpot Breeze, aliases: [Breeze, "HubSpot AI"], vendor: HubSpot}
+  - {canonical: Gong, aliases: [], vendor: Gong}
+  - {canonical: custom GPTs, aliases: ["custom GPT", "GPT Store", "GPTs"], vendor: OpenAI}
+
+feature_glossary:
+  - {canonical: data connectors, synonyms: ["connect to my data", integrations, "connect to Stripe", "connect to Salesforce", "MCP", "plugins"]}
+  - {canonical: setup and onboarding, synonyms: ["set up", onboarding, configuration, "getting started"]}
+  - {canonical: team adoption, synonyms: ["my team won't use it", rollout, adoption, "change management", training]}
+  - {canonical: seat utilization, synonyms: ["unused seats", "paying for seats", licenses, "per seat"]}
+  - {canonical: outcome measurement, synonyms: [ROI, "time saved", "hours a week", "measure", dashboard, "prove value"]}
+  - {canonical: accuracy and hallucination, synonyms: [hallucinat, "made up", "wrong answer", reliability]}
+  - {canonical: usage limits and pricing, synonyms: ["rate limit", "usage cap", quota, pricing, subscription, "price increase"]}
+  - {canonical: memory and context, synonyms: [memory, "context window", "forgets", "loses context"]}
+  - {canonical: privacy and data control, synonyms: [privacy, "training on my data", "data residency", compliance, "on-prem", "local model"]}
+  - {canonical: workflow automation, synonyms: [automation, agent, "agentic", workflow, Zapier, n8n]}
+  - {canonical: admin and governance, synonyms: [SSO, admin, permissions, "invitation", provisioning, audit]}
+  - {canonical: export and portability, synonyms: [export, "move my data", portability, "lock-in"]}
+
+personas:
+  - {id: smb_owner, description: Owner or GM of a small business buying tools for the team, markers: ["my business", "my company", "we're a small", "my employees"]}
+  - {id: sales_rep, description: Individual seller using AI for prospecting and follow-up, markers: ["my pipeline", "my quota", "prospecting", "cold email"]}
+  - {id: sales_leader, description: Manages a sales team and the tool budget, markers: ["my reps", "my team's", "forecast", "CRO", "VP sales"]}
+  - {id: ops_manager, description: Runs internal operations and process automation, markers: ["our process", "ops", "workflow", "SOP"]}
+  - {id: knowledge_worker, description: Individual contributor using AI for everyday work, markers: ["at work", "my manager", "my job", "spreadsheet"]}
+  - {id: it_admin, description: "Administers tenants, security, and rollout", markers: ["tenant", SSO, admin, "roll out", provisioning]}
+  - {id: developer, description: Builds with or on top of AI tools, markers: [API, SDK, "deploy", "my code"]}
+
+ontology:
+  - LLM
+  - agent
+  - RAG
+  - MCP
+  - custom GPT
+  - prompt
+  - context window
+  - token
+  - rate limit
+  - fine-tune
+  - local model
+  - SSO
+  - tenant
+  - seat
+
+score:
+  weights: {frequency: 0.20, velocity: 0.15, intensity: 0.15, wtp: 0.20, solution_gap: 0.15, reach: 0.15}
+  gate: {min_records: 25, min_sources: 5, min_personas: 3, min_wtp: 3, max_source_share: 0.60}
+  reach_source_denominator: 9
+
+outcome_signals:
+  - "hours a week"
+  - "hours per day"
+  - "saves me"
+  - "pipeline"
+  - "revenue"
+  - "error rate"
+  - "seats"
+  - "budget"
+  - "I would pay for"
+  - "paying for"
+  - "$"
+
+expected_themes:
+  - Setup friction before first value
+  - AI that cannot reach the user's own data
+  - Adoption stalling at the team level
+  - Paying for seats that go unused
+  - No way to measure outcome

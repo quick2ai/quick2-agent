@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quick2labs.ai/schemas/quick2demand/pack.json",
+  "title": "Quick2Demand vertical pack",
+  "description": "One pack = one YAML file. The engine never changes per vertical; only the pack does. See PRD v0.1, Vertical Pack specification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack_id", "name", "version", "status", "taxonomy", "sources", "keywords", "products", "feature_glossary", "personas", "ontology", "score", "outcome_signals"],
+  "properties": {
+    "pack_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable id; also the Postgres pack key."},
+    "name": {"type": "string", "minLength": 3},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"},
+    "status": {"type": "string", "enum": ["draft", "seeded", "active", "paused"]},
+    "parent_pack_id": {"type": "string", "description": "Set on a sub-pack (1b) so themes stay separate but the library node is shared."},
+    "cadence_default": {"type": "string", "enum": ["nightly", "weekly", "event_weeks"], "default": "nightly"},
+    "boundary": {"type": "string", "description": "Hard data boundary for this pack, stated in plain words. Enforced by review, surfaced in every report."},
+    "taxonomy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["industry_id", "subindustry_ids"],
+      "properties": {
+        "industry_id": {"type": "string"},
+        "subindustry_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "naics": {"type": "array", "items": {"type": "string", "pattern": "^\\d{2,6}$"}}
+      }
+    },
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["source", "targets", "cadence"],
+        "properties": {
+          "source": {"type": "string", "enum": ["reddit", "x", "hn", "g2", "capterra", "app_store", "youtube", "forum", "news", "linkedin", "product_hunt", "github", "events"]},
+          "targets": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "cadence": {"type": "string", "enum": ["nightly", "weekly", "event_weeks"]},
+          "record_cap_per_run": {"type": "integer", "minimum": 1, "default": 200},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "keywords": {
+      "type": "object", "additionalProperties": false,
+      "required": ["seed"],
+      "properties": {
+        "seed": {"type": "array", "items": {"type": "string"}, "minItems": 5},
+        "exclude": {"type": "array", "items": {"type": "string"}},
+        "author_exclusions": {"type": "object", "additionalProperties": false, "properties": {"max_followers": {"type": "integer"}}}
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["canonical"],
+        "properties": {
+          "canonical": {"type": "string"},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "vendor": {"type": "string"},
+          "own": {"type": "boolean", "default": false, "description": "True for the customer's own product on a customer pack."}
+        }
+      }
+    },
+    "feature_glossary": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["canonical"],
+        "properties": {"canonical": {"type": "string"}, "synonyms": {"type": "array", "items": {"type": "string"}}}
+      }
+    },
+    "personas": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "description"],
+        "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_]+$"}, "description": {"type": "string"}, "markers": {"type": "array", "items": {"type": "string"}}}
+      }
+    },
+    "ontology": {"type": "array", "items": {"type": "string"}},
+    "score": {
+      "type": "object", "additionalProperties": false,
+      "required": ["weights", "gate"],
+      "properties": {
+        "weights": {
+          "type": "object", "additionalProperties": false,
+          "required": ["frequency", "velocity", "intensity", "wtp", "solution_gap", "reach"],
+          "properties": {
+            "frequency": {"type": "number", "minimum": 0, "maximum": 1},
+            "velocity": {"type": "number", "minimum": 0, "maximum": 1},
+            "intensity": {"type": "number", "minimum": 0, "maximum": 1},
+            "wtp": {"type": "number", "minimum": 0, "maximum": 1},
+            "solution_gap": {"type": "number", "minimum": 0, "maximum": 1},
+            "reach": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        },
+        "gate": {
+          "type": "object", "additionalProperties": false,
+          "required": ["min_records", "min_sources", "min_personas", "min_wtp", "max_source_share"],
+          "properties": {
+            "min_records": {"type": "integer", "minimum": 1},
+            "min_sources": {"type": "integer", "minimum": 1},
+            "min_personas": {"type": "integer", "minimum": 1},
+            "min_wtp": {"type": "integer", "minimum": 0},
+            "max_source_share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          }
+        },
+        "reach_source_denominator": {"type": "integer", "minimum": 1, "default": 9}
+      }
+    },
+    "outcome_signals": {"type": "array", "items": {"type": "string"}, "minItems": 3},
+    "expected_themes": {"type": "array", "items": {"type": "string"}, "description": "Hypotheses to test, never findings."}
+  }
+}
