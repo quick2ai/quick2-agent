@@ -1,3 +1,14 @@
+# AI/ML Mastery diagnostic question bank.
+# ─────────────────────────────────────────────────────────────────────────
+# KEEPING THIS CURRENT: bump `last_updated` whenever you edit questions, and
+# lean questions toward DURABLE concepts over pinned versions/metrics (those
+# live in app/context.py and app/knowledge_base.py). Scoring is weight-driven
+# and normalizes automatically, so you can add/remove domains or questions
+# freely — weights need not sum to exactly 1.0.
+# ─────────────────────────────────────────────────────────────────────────
+version: 2
+last_updated: "2026-12"
+
 domains:
   - name: "ML Foundations"
     weight: 0.10
@@ -16,7 +27,7 @@ domains:
         difficulty: 1
 
   - name: "Deep Learning & Transformers"
-    weight: 0.20
+    weight: 0.16
     questions:
       - id: "dl_1"
         text: "Explain the self-attention mechanism in transformers. Why is it O(n²) in sequence length, and what are the implications for long documents?"
@@ -32,23 +43,23 @@ domains:
         difficulty: 3
 
   - name: "LLMs, RAG & Fine-tuning"
-    weight: 0.25
+    weight: 0.22
     questions:
       - id: "llm_1"
-        text: "Explain Retrieval-Augmented Generation (RAG). What are the key components and failure modes? How would you implement RAG for JDC Power Systems' CD&E documents?"
+        text: "Explain agentic RAG and how it differs from single-shot retrieve-then-generate. What role does a faithfulness judge play, and how would you apply it to JDC Power Systems' CD&E documents?"
         difficulty: 2
       - id: "llm_2"
-        text: "Compare full fine-tuning vs. LoRA vs. QLoRA. When would you fine-tune Llama 3.1 70B on DGX Spark vs. using prompt engineering?"
+        text: "Compare full fine-tuning vs. LoRA vs. QLoRA. When would you fine-tune a current open-weight model (e.g. Llama 3.3 70B) on local hardware vs. rely on prompt/context engineering for SAM?"
         difficulty: 3
       - id: "llm_3"
-        text: "What is prompt engineering? Explain chain-of-thought, few-shot, and system prompting. How do you currently prompt SAM's classifier?"
-        difficulty: 1
+        text: "Explain chain-of-thought, few-shot, and system prompting. How has 'reasoning' shifted from a separate model tier to a per-request thinking/effort toggle, and what does that change about how you prompt?"
+        difficulty: 2
       - id: "llm_4"
         text: "Explain tokenization (BPE, WordPiece, SentencePiece). Why does tokenization matter for cost, context windows, and multilingual performance?"
         difficulty: 2
 
   - name: "Agentic AI"
-    weight: 0.35
+    weight: 0.32
     questions:
       - id: "agent_1"
         text: "Define an AI agent technically — what separates it from a workflow or chatbot?"
@@ -57,24 +68,46 @@ domains:
         text: "Explain ReAct vs Plan-and-Execute patterns. When would ADAM use one vs. the other?"
         difficulty: 2
       - id: "agent_3"
-        text: "Core components of an agent loop (perception, memory, planning, tool use, reflection). Which does ADAM currently implement?"
+        text: "Walk through the components of an agent loop (perception, memory, planning, tool use, reflection). Which does ADAM currently implement, and which are gaps?"
         difficulty: 3
       - id: "agent_4"
-        text: "Single-agent vs multi-agent vs hierarchical orchestration — where does ADAM → SAM/DOM/ACE/ATLAS fit? What are the tradeoffs of your chosen pattern?"
+        text: "Compare single-agent, orchestrator-worker (hub-and-spoke), and hierarchical multi-agent patterns. Where does ADAM → SAM/DOM/ACE/ATLAS fit, and when does multi-agent actually HURT (e.g. sequential reasoning)?"
+        difficulty: 3
+      - id: "agent_5"
+        text: "What is the Model Context Protocol (MCP)? The current spec is stateless — what does that mean, and what do the Tasks, Skills, and MCP Apps extensions add? How does A2A relate to MCP, and where does agent memory actually live (hint: not in either protocol)?"
+        difficulty: 3
+      - id: "agent_6"
+        text: "Context engineering has largely superseded prompt engineering for agents. Explain the four moves (write, select, compress, isolate), what 'context rot' is, and how subagents/context isolation help a long-running ADAM session."
         difficulty: 3
 
+  - name: "Governance, Safety & Compliance"
+    weight: 0.12
+    questions:
+      - id: "gov_1"
+        text: "Under the EU AI Act, what is the difference between a provider and a deployer, and why does it matter when Siemens deploys — or rebrands/modifies — your system?"
+        difficulty: 2
+      - id: "gov_2"
+        text: "Which EU AI Act obligations are in force now for general-purpose AI models, and what are the Article 50 transparency/labelling duties for AI interactions and AI-generated content?"
+        difficulty: 3
+      - id: "gov_3"
+        text: "Compare ISO/IEC 42001, the NIST AI Risk Management Framework, and SOC 2 — which is certifiable, which is a voluntary framework, which is an attestation, and which do enterprise buyers typically require in procurement?"
+        difficulty: 2
+      - id: "gov_4"
+        text: "What production guardrails and human-oversight mechanisms should ADAM have to prevent harmful or off-task behavior, and what logging/retention would an EU enterprise deployment require?"
+        difficulty: 2
+
   - name: "Production & Frontier"
-    weight: 0.10
+    weight: 0.08
     questions:
       - id: "prod_1"
-        text: "How do you evaluate an LLM-based system in production? What metrics matter beyond accuracy for the Siemens 900-rep rollout?"
+        text: "Explain the three tiers of agent evaluation — single-turn, trajectory, and end-state. Which matter most for the Siemens rollout, and why use a different model family as the LLM-judge than the generator?"
         difficulty: 2
       - id: "prod_2"
-        text: "Explain the tradeoffs in your hybrid routing strategy: Claude Opus (30%) + Llama 3.1 70B on DGX Spark (70%). How do you decide which queries go where?"
+        text: "Explain the tradeoffs in a hybrid routing strategy (a frontier hosted model for hard queries + a self-hosted open-weight model for the bulk of traffic). How do you decide which queries go where, and what is the 'expensive planner + cheap workers' pattern?"
         difficulty: 3
       - id: "prod_3"
-        text: "What is model distillation? How could you use it to reduce inference costs for SAM while maintaining macro-F1 performance?"
+        text: "What local-inference hardware would you choose for ADAM/SAM in 2026 — DGX Spark (entry), DGX Station GB300 (high end), or RTX PRO 6000 for single-GPU serving — and what decides throughput (hint: memory bandwidth, not TOPS)?"
         difficulty: 2
       - id: "prod_4"
-        text: "Explain AI safety and alignment at the production level. What guardrails should ADAM have to prevent harmful or off-task agent behavior in the Siemens deployment?"
+        text: "What is model distillation? How could you use it to reduce inference cost for SAM while maintaining classification performance?"
         difficulty: 2

@@ -26,10 +26,64 @@ import datetime
 # Last date the facts below were reviewed. Bump on every edit.
 KNOWLEDGE_AS_OF = "2026-12"
 
+# Model IDs the engine calls. ONE place to update when model families change.
+# (As of late 2026: Claude 5 family. Opus 4.5/Sonnet 4.5 are retired.)
+MODELS = {
+    "curriculum": "claude-opus-5-5",    # deep scoring + 12-week curriculum
+    "chat":       "claude-sonnet-5-5",  # study-mode chat / hints
+    "eval":       "claude-sonnet-5-5",  # free-text eval, adaptive follow-ups, mini-quiz
+}
+
 # ── Current model & frontier landscape ────────────────────────────────────
 # (Filled from the late-2026 research pass — see scripts/refresh_notes.md)
 FRONTIER_LANDSCAPE = """\
-# PLACEHOLDER — completed once the frontier/agentic briefing lands.
+Frontier models & agentic practice (as of late 2026):
+- Model landscape is a fast-moving multi-vendor field; treat specific version
+  names as examples, not fixed truth. Anthropic's current family is Claude 5
+  (Opus 5.5 for long-running agentic/coding work with ~1M context; Sonnet 5.5
+  balanced; Haiku 5.5 fast/cheap; Fable 5.2 top-capability tier). OpenAI
+  (GPT-6 / GPT-6.2) and Google (Gemini 4) ship comparable frontier models.
+  Chinese open-weight labs lead the largest open models (DeepSeek, Kimi, GLM,
+  Qwen); Llama is now "widest ecosystem" rather than a current leader.
+- Reasoning has collapsed into a per-request control. There is no longer a
+  separate 'reasoning model' tier: frontier models are trained to reason, and
+  extended/visible 'thinking' is a toggle / effort level set per request
+  (Anthropic extended thinking, Gemini Deep Think, OpenAI reasoning effort).
+- Model Context Protocol (MCP) is the dominant agent<->tools protocol. Current
+  spec (2026-07-28) is STATELESS (JSON-RPC 2.0, per-request capability
+  negotiation) and adds extensions beyond core tools/resources/prompts: Tasks
+  (async long-running ops with durable handles), Skills over MCP (load-on-demand
+  agent-workflow instructions), and MCP Apps (inline interactive UI). Client-side
+  elicitation (server asking the user for input) is in core.
+- Agent-to-agent interop: A2A is the emerging peer-agent standard (agent<->agent),
+  complementary to MCP. There is NO adopted agent-MEMORY standard — memory is
+  deliberately out of scope for both MCP and A2A and remains a framework/vendor
+  concern (a common misconception to correct).
+- Agent frameworks (choice is use-case-driven, no single winner): LangGraph for
+  complex stateful durable human-in-the-loop agents; OpenAI Agents SDK; Claude
+  Agent SDK (deep filesystem/OS tooling, the Claude Code harness); CrewAI,
+  Google ADK, Microsoft Agent Framework also common.
+- Dominant multi-agent pattern: orchestrator-worker (hub-and-spoke) with an
+  expensive planner + cheaper workers for cost control. Failure modes:
+  orchestrator as single point of failure, context overflow past ~4 workers,
+  recursive-spawn blowups. Multi-agent helps breadth/parallel work and can HURT
+  strictly sequential reasoning — prefer a single agent there.
+- New core skillset that rose during 2026:
+  * Context engineering (superseding 'prompt engineering'): managing exactly
+    which tokens are in context each loop step — write, select, compress,
+    isolate — fighting 'context rot' over long runs.
+  * Subagents / context isolation: fresh subagents per subtask to avoid drift.
+  * Skills as a first-class, load-on-demand capability primitive.
+  * Three-tier agent evaluation: single-turn (output correct?), trajectory
+    (right tool calls/args in right order?), end-state (did a stateful agent
+    reach the right world-state?). Evaluate skills, not just agents.
+  * Long-horizon agent engineering: durability, checkpointing, sandboxing.
+- RAG shifted to AGENTIC RAG: iterative, agent-driven retrieval (several dynamic
+  retrieval calls per turn) with a faithfulness judge gating the answer, replacing
+  single-shot retrieve-then-generate.
+- Evaluation: LLM-as-judge is standard for generation and retrieval, with known
+  biases (self-preference, position, verbosity) mitigated by validating against
+  human labels and using a DIFFERENT model family for the judge than the generator.
 """
 
 # ── Current local / on-prem inference hardware ────────────────────────────

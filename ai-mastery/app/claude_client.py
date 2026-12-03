@@ -5,6 +5,8 @@ import json
 from typing import AsyncGenerator
 from anthropic import AsyncAnthropic
 
+from . import knowledge_base as kb
+
 # Mock responses for dry-run mode when no API key is set
 MOCK_FOLLOW_UP = {
     "question": "Can you explain the difference between shared memory and message-passing in multi-agent coordination?",
@@ -68,15 +70,15 @@ MOCK_CURRICULUM_MD = """# 12-Week AI/ML Mastery Curriculum for Levi Webster
 - **Project:** Formalize ADAM → SAM/DOM/ACE/ATLAS routing logic. Implement agent handoff protocols with state preservation.
 - **Success Criteria:** Documented orchestration protocol + working multi-agent demo.
 
-## Week 6: RAG Advanced Patterns
-**Objective:** Move beyond basic RAG — hybrid search, re-ranking, query decomposition.
+## Week 6: Agentic RAG & Retrieval
+**Objective:** Move beyond single-shot RAG to agentic RAG — iterative, agent-driven retrieval (several dynamic retrieval calls per turn) with a faithfulness judge gating the answer.
 - **Resources:**
   - [Advanced RAG 06 — RAG Fusion (Sam Witteveen)](https://www.youtube.com/watch?v=GchC5WxeXGc) — Reciprocal rank fusion for better retrieval
   - [Advanced RAG 04 — Contextual Compressors & Filters](https://www.youtube.com/watch?v=4sRigbRITF0) — Advanced post-retrieval processing
   - [Building and Evaluating Advanced RAG Applications — Free Course](https://www.deeplearning.ai/short-courses/building-evaluating-advanced-rag) — Sentence window retrieval + RAG eval triad
   - [Advanced RAG 01 — Self Querying Retrieval](https://www.youtube.com/watch?v=f4LeWlt3T8Y) — LLM-generated structured queries against vector stores
-- **Project:** Build a RAG pipeline for JDC Power Systems CD&E documents with hybrid search and re-ranking.
-- **Success Criteria:** RAG pipeline with measured retrieval accuracy on JDC test set.
+- **Project:** Build an agentic RAG pipeline for JDC Power Systems CD&E documents — the agent plans and issues multiple retrieval calls, then a judge checks faithfulness before answering.
+- **Success Criteria:** Agentic RAG pipeline with measured retrieval accuracy and a judge-gated faithfulness score on a JDC test set.
 
 ## Week 7: Fine-tuning & Alignment
 **Objective:** Understand when and how to fine-tune vs. prompt-engineer vs. RAG.
@@ -85,7 +87,7 @@ MOCK_CURRICULUM_MD = """# 12-Week AI/ML Mastery Curriculum for Levi Webster
   - [LLM Fine Tuning Explained: LoRA, QLoRA, DPO](https://www.youtube.com/watch?v=wmCmrEijfQ0) — Concise 8-min explainer on fine-tuning methods
   - [The Complete Guide to End-to-End LLM Fine-Tuning](https://www.youtube.com/watch?v=jrf5vyOEMr8) — Full pipeline from data prep to deployment
   - [Fine-tuning LLMs on Human Feedback (RLHF + DPO)](https://www.youtube.com/watch?v=bbVoDXoPrPM) — Comparing RLHF and DPO alignment approaches
-- **Project:** Evaluate whether SAM v2.1's macro-F1 0.855 can be improved via fine-tuning Llama 3.1 70B on DGX Spark vs. better prompt engineering.
+- **Project:** Evaluate whether SAM's classification accuracy can be improved via fine-tuning a current open-weight model (e.g. Llama 3.3 70B) on local hardware vs. better prompt/context engineering.
 - **Success Criteria:** Decision matrix + experiment plan for SAM accuracy improvement.
 
 ## Week 8: LLM Routing & Cost Optimization
@@ -95,11 +97,11 @@ MOCK_CURRICULUM_MD = """# 12-Week AI/ML Mastery Curriculum for Levi Webster
   - [Smart LLM Routing — 85% Cheaper With RouteLLM](https://www.youtube.com/watch?v=jc2RCG1Ys7g) — RouteLLM framework for cost-optimized routing
   - [FrugalGPT Paper (Stanford)](https://arxiv.org/abs/2305.05176) — Foundational paper on prompt adaptation and LLM cascade strategies
   - [How LLM Routing Can Save 97% of Your GPT-4 Bill](https://www.youtube.com/watch?v=yMeaNolC8ls) — Practical guide to model selection per task
-- **Project:** Formalize Claude Opus (30%) / Llama 3.1 70B (70%) routing rules for ADAM. Build a router that scores query complexity and routes accordingly.
+- **Project:** Formalize ADAM's hybrid routing: a frontier hosted model for hard queries + a self-hosted open-weight model for the bulk of traffic. Build a router that scores query complexity and routes accordingly (expensive planner + cheaper workers).
 - **Success Criteria:** Working router with measured cost savings vs. quality tradeoffs.
 
 ## Week 9: Agent Evaluation & Testing
-**Objective:** Learn to systematically evaluate agent performance.
+**Objective:** Master the three tiers of agent evaluation — single-turn (output correct?), trajectory (right tool calls/args in right order?), and end-state (did a stateful agent reach the right world-state?) — with LLM-as-judge using a different model family than the generator.
 - **Resources:**
   - [Your AI Product Needs Evals — Hamel Husain](https://hamel.dev/blog/posts/evals/) — Authoritative practitioner guide on LLM product evaluation
   - [What We Learned from a Year of Building with LLMs](https://applied-llms.org/) — Landmark guide on evaluation, testing, and ops from shipping practitioners
@@ -108,17 +110,17 @@ MOCK_CURRICULUM_MD = """# 12-Week AI/ML Mastery Curriculum for Levi Webster
 - **Project:** Build an evaluation harness for ADAM that tests routing accuracy, end-to-end task completion, and graceful failure handling.
 - **Success Criteria:** Evaluation suite with 20+ test cases and automated scoring.
 
-## Week 10: Production Deployment Patterns
-**Objective:** Deploy agents reliably at scale.
+## Week 10: Production Deployment & Local Inference
+**Objective:** Deploy agents reliably on current on-prem hardware. Know the 2026 local-inference tiers: DGX Spark (GB10, ~128GB — entry), DGX Station (GB300, ~748GB — high end), RTX PRO 6000 Blackwell (96GB — single-GPU serving); serve with vLLM/SGLang/TensorRT-LLM; NVFP4 quantization.
 - **Resources:**
   - [Docker Model Runner on NVIDIA DGX Spark — Build a Local AI App](https://www.youtube.com/watch?v=ANyZCmRktbY) — Run LLMs locally on DGX Spark with Docker, no API keys
   - [NVIDIA DGX Spark Unboxing, Setup and First Impressions](https://www.youtube.com/watch?v=LlXCel4pnHQ) — Hands-on setup including DGX OS, CUDA stack, and AI software
   - [NVIDIA Container Runtime for Docker — DGX Spark User Guide](https://docs.nvidia.com/dgx/dgx-spark/nvidia-container-runtime-for-docker.html) — Official reference for GPU passthrough and container orchestration
-- **Project:** Containerize ADAM + SAM stack with Docker Compose for DGX Spark. Implement health checks, logging, and graceful degradation.
-- **Success Criteria:** Docker Compose deployment running on DGX Spark with monitoring.
+- **Project:** Containerize the ADAM + SAM stack with Docker Compose for local GB10/GB300 hardware. Expose SAM tools over MCP so ADAM can call them. Implement health checks, logging, and graceful degradation.
+- **Success Criteria:** Docker Compose deployment running on local hardware, serving an open-weight model via vLLM, with monitoring.
 
-## Week 11: Frontier — Reasoning & Planning
-**Objective:** Explore frontier capabilities — chain-of-thought, tree-of-thought, self-reflection.
+## Week 11: Frontier — Context Engineering, MCP & Reasoning
+**Objective:** Explore the 2026 frontier skillset: context engineering (write/select/compress/isolate, fighting context rot), MCP (stateless spec + Tasks/Skills/Apps extensions), reasoning as a per-request thinking/effort toggle, and self-reflection.
 - **Resources:**
   - [Tree of Thoughts: Deliberate Problem Solving with LLMs — Yannic Kilcher](https://www.youtube.com/watch?v=ut5kp56wW_4) — In-depth walkthrough of Tree-of-Thoughts paper
   - [Reflection Agents — LangChain](https://www.youtube.com/watch?v=v5ymBTXNqtk) — Build three reflection-style agents with self-critique loops
@@ -134,8 +136,8 @@ MOCK_CURRICULUM_MD = """# 12-Week AI/ML Mastery Curriculum for Levi Webster
   - [The Rise of Agentic Workflows in AI — Andrew Ng](https://www.youtube.com/watch?v=9mylj0ogCFY) — Agentic workflow overview: reflection, tool use, planning, multi-agent
   - [Deep Dive into LLMs like ChatGPT — Andrej Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI) — 3.5-hour comprehensive deep dive: pretraining, SFT, RLHF, the full stack
   - [Anthropic Responsible Scaling Policy v3.0](https://www.anthropic.com/news/responsible-scaling-policy-v3) — Production safety framework with deployment gates
-- **Project:** Write the ADAM v2 architecture document — memory, routing, tool use, evaluation, deployment. Present to Quick2Labs team / investors.
-- **Success Criteria:** Complete architecture document ready for $6M seed deck appendix.
+- **Project:** Write the ADAM v2 architecture document — memory, routing, tool use (MCP), three-tier evaluation, deployment, plus an AI-governance appendix (EU AI Act provider/deployer stance, ISO/IEC 42001 and NIST AI RMF mapping) given the Siemens/enterprise context. Present to the Quick2Labs team / investors.
+- **Success Criteria:** Complete architecture + governance document ready for the investor data room.
 """
 
 
@@ -153,7 +155,7 @@ async def generate_follow_up(question_text: str, user_answer: str, domain: str) 
         return MOCK_FOLLOW_UP
 
     response = await client.messages.create(
-        model="claude-sonnet-4-5-20250514",
+        model=kb.MODELS["eval"],
         max_tokens=500,
         messages=[{
             "role": "user",
@@ -181,7 +183,7 @@ async def evaluate_free_text(question_text: str, user_answer: str, self_rating: 
         return MOCK_EVALUATION
 
     response = await client.messages.create(
-        model="claude-sonnet-4-5-20250514",
+        model=kb.MODELS["eval"],
         max_tokens=400,
         messages=[{
             "role": "user",
@@ -216,13 +218,15 @@ async def generate_curriculum(domain_scores: dict, level: str, strengths: list, 
     curated = format_all_resources_for_curriculum()
 
     response = await client.messages.create(
-        model="claude-opus-4-5-20250514",
+        model=kb.MODELS["curriculum"],
         max_tokens=8000,
         messages=[{
             "role": "user",
             "content": f"""Generate a 12-week personalized AI/ML learning curriculum.
 
 {USER_CONTEXT}
+
+{kb.currency_briefing()}
 
 Assessment Results:
 - Overall Level: {level}
@@ -235,11 +239,12 @@ CURATED RESOURCES — use these real, verified links in the curriculum. Include 
 
 Requirements:
 1. Each week must include: learning objective, 2-3 resources WITH DIRECT LINKS (YouTube videos, papers, docs, courses), a hands-on project tied to Quick2Labs, and success criteria
-2. Use the curated resources above — they are verified, real links. Include the full URL for each resource as a clickable Markdown link.
-3. Weight toward knowledge gaps, especially Agentic AI
-4. Tie projects directly to: SAM v2.1 FastAPI wrapper, DGX Spark deployment, ADAM multi-agent orchestration, JDC pilot, Siemens 900-rep rollout
-5. Each session must be ≤25-30 minutes (ADHD + TBI accommodation)
-6. Bottom-line-first, no fluff, high density
+2. Use the curated resources above — they are verified, real links. Include the full URL for each resource as a clickable Markdown link. You may add newer resources you know of, but prefer the curated ones.
+3. Reflect the CURRENT state of the field from the knowledge-currency section above — e.g. MCP (stateless + Tasks/Skills/Apps), context engineering over prompt engineering, subagents/context isolation, three-tier agent evaluation (single-turn/trajectory/end-state), agentic RAG with judge-gating, and reasoning as a per-request thinking/effort toggle. Do not teach an early-2026 worldview.
+4. Weight toward knowledge gaps, especially Agentic AI, and include at least one week on AI governance/safety/compliance (EU AI Act provider-vs-deployer duties, ISO/IEC 42001, NIST AI RMF) given the enterprise/Siemens context.
+5. Tie projects directly to the user's real systems (SAM FastAPI wrapper, local on-prem inference, ADAM multi-agent orchestration, JDC pilot, Siemens rollout). Use current hardware framing (DGX Spark as entry tier, DGX Station GB300 high end, RTX PRO 6000 for single-GPU serving) rather than pinned older specs.
+6. Each session must be ≤25-30 minutes (ADHD + TBI accommodation)
+7. Bottom-line-first, no fluff, high density
 
 Output as clean Markdown with ## headers for each week. Format resources as clickable Markdown links: [Title](URL)"""
         }]
@@ -264,6 +269,8 @@ async def chat_stream(messages: list, week_context: str, week_number: int = 0) -
 
     system_prompt = f"""{USER_CONTEXT}
 
+{kb.short_currency_note()}
+
 You are Levi's AI/ML study tutor. You are currently helping with:
 {week_context}{resources_section}
 
@@ -272,11 +279,12 @@ Rules:
 - Bottom-line first, then details
 - Tie concepts back to Levi's real projects (SAM, ADAM, Quick2Labs)
 - Use concrete examples, not abstract theory
+- Teach the CURRENT state of the field; flag when a practice has shifted recently
 - When recommending resources, include direct clickable links from the curated list above
 - If asked to quiz, generate 3-5 targeted questions on the week's material"""
 
     async with client.messages.stream(
-        model="claude-sonnet-4-5-20250514",
+        model=kb.MODELS["chat"],
         max_tokens=2000,
         system=system_prompt,
         messages=messages,
@@ -300,16 +308,18 @@ async def generate_mini_quiz(week_context: str) -> str:
 *Running in mock mode — set ANTHROPIC_API_KEY for personalized questions.*"""
 
     response = await client.messages.create(
-        model="claude-sonnet-4-5-20250514",
+        model=kb.MODELS["eval"],
         max_tokens=1000,
         messages=[{
             "role": "user",
             "content": f"""{USER_CONTEXT}
 
+{kb.short_currency_note()}
+
 Generate a mini-quiz (3-5 questions) for this week's study material:
 {week_context}
 
-Format as Markdown with numbered questions. Include brief expected answers in parentheses after each question. Make questions practical and tied to Levi's projects where possible."""
+Format as Markdown with numbered questions. Include brief expected answers in parentheses after each question. Make questions practical, current, and tied to Levi's projects where possible."""
         }]
     )
     return response.content[0].text

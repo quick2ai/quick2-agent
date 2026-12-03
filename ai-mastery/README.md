@@ -48,7 +48,7 @@ That's it. One command: `./run.sh`
 |-------|------|
 | Backend | FastAPI (Python 3.11+) |
 | Frontend | HTMX + Tailwind CSS (CDN) |
-| LLM | Claude Opus (scoring/curriculum) + Claude Sonnet (chat/evaluation) |
+| LLM | Claude Opus 5.5 (scoring/curriculum) + Claude Sonnet 5.5 (chat/evaluation) |
 | Database | SQLite + SQLAlchemy (async) |
 | Charts | Chart.js (CDN) |
 
@@ -64,9 +64,12 @@ ai-mastery/
 │   ├── scoring.py           # Weighted scoring + level placement
 │   ├── curriculum.py        # Curriculum parsing + rendering
 │   ├── claude_client.py     # Anthropic SDK wrapper + mock mode
+│   ├── knowledge_base.py    # Dated "what's current" facts + model IDs
 │   └── templates/           # Jinja2 + HTMX templates
 ├── data/
-│   └── questions.yaml       # 20 seed questions (editable)
+│   └── questions.yaml       # Versioned question bank (editable)
+├── scripts/
+│   └── refresh_notes.md     # Quarterly currency-refresh playbook
 ├── .env.example
 ├── requirements.txt
 ├── run.sh                   # One-command launcher
@@ -85,8 +88,30 @@ If `ANTHROPIC_API_KEY` is not set or starts with `sk-ant-your`, the app runs in 
 
 | Domain | Weight | Questions |
 |--------|--------|-----------|
+| Agentic AI | 32% | 6 |
+| LLMs, RAG & Fine-tuning | 22% | 4 |
+| Deep Learning & Transformers | 16% | 4 |
+| Governance, Safety & Compliance | 12% | 4 |
 | ML Foundations | 10% | 4 |
-| Deep Learning & Transformers | 20% | 4 |
-| LLMs, RAG & Fine-tuning | 25% | 4 |
-| Agentic AI | 35% | 4 |
-| Production & Frontier | 10% | 4 |
+| Production & Frontier | 8% | 4 |
+
+Scoring is weight-driven and self-normalizing, so you can add/remove domains or
+questions in `data/questions.yaml` without touching the scoring code.
+
+## Staying current
+
+AI/ML changes monthly, so the engine is built to be refreshed, not rewritten:
+
+- **`app/knowledge_base.py`** — one dated source-of-truth for fast-moving facts
+  (model IDs, frontier/agentic landscape, local-inference hardware, compliance
+  frameworks). It's injected into every curriculum, quiz, and chat prompt, and
+  it tells Claude to prefer its own newer knowledge / web search when the review
+  date looks old — so being a little behind degrades gracefully.
+- **`app/context.py`** — the user's own profile, split into durable facts and a
+  dated project snapshot so stale versions/metrics are never asserted as current.
+- **`scripts/refresh_notes.md`** — a ~30-minute quarterly playbook (with ready
+  research prompts) to re-verify the landscape and bump the "as of" dates.
+
+To refresh: run the prompts in `scripts/refresh_notes.md`, update the relevant
+sections, and bump `KNOWLEDGE_AS_OF`, `PROJECT_SNAPSHOT_AS_OF`, and the
+`questions.yaml` `last_updated` date. That's it — the whole engine follows.

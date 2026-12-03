@@ -77,11 +77,18 @@ async def dashboard(request: Request, db: AsyncSession = Depends(get_db)):
         )
         has_curriculum = cur_result.scalars().first() is not None
 
+    # Domain/count metadata for the intro card (rendered dynamically so it
+    # never goes stale when the question bank changes).
+    from .quiz import get_domains, get_total_questions
+    domains = get_domains()
+
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
         "latest_attempt": latest_attempt,
         "all_attempts": all_attempts,
         "has_curriculum": has_curriculum,
+        "domains": domains,
+        "total_questions": get_total_questions(),
     })
 
 
