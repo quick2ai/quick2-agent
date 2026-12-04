@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 from datetime import datetime
@@ -105,28 +106,28 @@ async def update_profile(user_id: str, profile: UserProfile):
             session.execute(
                 text("""
                     UPDATE user_profiles 
-                    SET name = :name, preferences = :preferences, 
-                        context = :context, updated_at = NOW()
+                    SET name = :name, preferences = CAST(:preferences AS jsonb), 
+                        context = CAST(:context AS jsonb), updated_at = NOW()
                     WHERE user_id = :user_id
                 """),
                 {
                     "user_id": user_id,
                     "name": profile.name,
-                    "preferences": profile.preferences,
-                    "context": profile.context
+                    "preferences": json.dumps(profile.preferences or {}),
+                    "context": json.dumps(profile.context or {}),
                 }
             )
         else:
             session.execute(
                 text("""
                     INSERT INTO user_profiles (user_id, name, preferences, context)
-                    VALUES (:user_id, :name, :preferences, :context)
+                    VALUES (:user_id, :name, CAST(:preferences AS jsonb), CAST(:context AS jsonb))
                 """),
                 {
                     "user_id": user_id,
                     "name": profile.name,
-                    "preferences": profile.preferences,
-                    "context": profile.context
+                    "preferences": json.dumps(profile.preferences or {}),
+                    "context": json.dumps(profile.context or {}),
                 }
             )
         
@@ -150,7 +151,7 @@ async def create_kb(kb: KnowledgeBase):
         session.execute(
             text("""
                 INSERT INTO knowledge_bases (kb_id, user_id, title, content, embedding, metadata)
-                VALUES (:kb_id, :user_id, :title, :content, :embedding::vector, :metadata)
+                VALUES (:kb_id, :user_id, :title, :content, CAST(:embedding AS vector), CAST(:metadata AS jsonb))
             """),
             {
                 "kb_id": kb_id,
@@ -158,7 +159,7 @@ async def create_kb(kb: KnowledgeBase):
                 "title": kb.title,
                 "content": kb.content,
                 "embedding": str(embedding),
-                "metadata": kb.metadata
+                "metadata": json.dumps(kb.metadata or {}),
             }
         )
         session.commit()

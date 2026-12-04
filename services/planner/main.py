@@ -24,21 +24,88 @@ FastAPIInstrumentor.instrument_app(app)
 SKILLS_REGISTRY: dict[str, Skill] = {}
 
 
+# skills.yaml is a catalog (id, domain, template). The planner API uses Skill.
+_DOMAIN_TASK_TYPES = {
+    "communication": ["COM"],
+    "sales": ["COM"],
+    "localization": ["COM"],
+    "operations": ["OPS"],
+    "system": ["OPS"],
+    "vertical": ["OPS"],
+    "engineering": ["ENG"],
+    "data": ["ANALYSIS"],
+    "finance": ["ANALYSIS"],
+    "governance": ["ANALYSIS"],
+    "creative": ["CREATIVE"],
+    "education": ["CREATIVE"],
+}
+_COST_TIER = {"low": 0.02, "medium": 0.05, "high": 0.08}
+
+
+def skill_from_catalog(raw: dict) -> Skill | None:
+    """Adapt a skills.yaml entry to the Skill model the planner routes on."""
+    skill_id = raw.get("skill_id") or raw.get("id")
+    name = raw.get("name")
+    if not skill_id or not name:
+        return None
+
+    template = str(raw.get("template") or name)
+    description = " ".join(template.split())
+    if len(description) > 500:
+        description = description[:497] + "..."
+
+    raw_types = raw.get("task_types") or _DOMAIN_TASK_TYPES.get(str(raw.get("domain") or ""))
+    if not raw_types:
+        raw_types = ["OPS"]
+    task_types: list[TaskType] = []
+    for item in raw_types:
+        try:
+            task_types.append(TaskType(str(item)))
+        except ValueError:
+            continue
+    if not task_types:
+        task_types = [TaskType.OPS]
+
+    tools = raw.get("tools") or []
+    if isinstance(tools, str):
+        tools = [tools]
+
+    cost = raw.get("cost_per_call")
+    if cost is None:
+        cost = _COST_TIER.get(str(raw.get("cost_tier") or "").lower(), 0.05)
+    latency = raw.get("slo_p95_ms", raw.get("latency_ms_target", 5000))
+
+    return Skill(
+        skill_id=str(skill_id),
+        name=str(name),
+        description=description,
+        task_types=task_types,
+        tools=[str(tool) for tool in tools],
+        template=template,
+        slo_p95_ms=float(latency),
+        cost_per_call=float(cost),
+        enabled=bool(raw.get("enabled", True)),
+    )
+
+
 def load_skills():
     global SKILLS_REGISTRY
     skills_path = Path(__file__).parent.parent.parent / "skills" / "skills.yaml"
-    
+
     if not skills_path.exists():
         print(f"Warning: skills.yaml not found at {skills_path}")
         return
-    
+
     with open(skills_path, "r") as f:
         data = yaml.safe_load(f)
-    
+
+    loaded = {}
     for skill_data in data.get("skills", []):
-        skill = Skill(**skill_data)
-        SKILLS_REGISTRY[skill.skill_id] = skill
-    
+        skill = skill_from_catalog(skill_data)
+        if skill is not None:
+            loaded[skill.skill_id] = skill
+
+    SKILLS_REGISTRY = loaded
     print(f"Loaded {len(SKILLS_REGISTRY)} skills")
 
 
