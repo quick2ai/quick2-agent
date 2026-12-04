@@ -148,7 +148,7 @@ async def create_task(
                     draft_artifact=draft_artifact
                 )
                 
-                result_dict = result.model_dump()
+                result_dict = result.model_dump(mode="json")
                 await store_result(idempotency_key, result_dict)
                 return result_dict
             
@@ -210,9 +210,9 @@ async def create_task(
                 error=None if validation["passed"] else ", ".join(validation.get("failures", []))
             )
             
-            result_dict = result.model_dump()
+            result_dict = result.model_dump(mode="json")
             await store_result(idempotency_key, result_dict)
-            
+
             return result_dict
             
     except httpx.HTTPError as e:
@@ -223,7 +223,7 @@ async def create_task(
             error=f"Service communication error: {str(e)}"
         )
         
-        result_dict = error_result.model_dump()
+        result_dict = error_result.model_dump(mode="json")
         await store_result(idempotency_key, result_dict)
         return result_dict
 

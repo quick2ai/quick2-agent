@@ -849,7 +849,7 @@ skills:
 
   # --- 11. DOMAIN PACKS (aggregators) ---
   - id: DSP-001
-    name: Pack: Building Automation / Siemens BX
+    name: "Pack: Building Automation / Siemens BX"
     enabled: true
     domain: vertical
     modality: [text, tools, vision]
@@ -860,7 +860,7 @@ skills:
     validator: {type: "pack_health", skills_enabled: 5}
 
   - id: DSP-002
-    name: Pack: Construction / Controls Contractors
+    name: "Pack: Construction / Controls Contractors"
     enabled: true
     domain: vertical
     modality: [text, tools]
@@ -871,7 +871,7 @@ skills:
     validator: {type: "pack_health", skills_enabled: 3}
 
   - id: DSP-003
-    name: Pack: SaaS Sales Enablement
+    name: "Pack: SaaS Sales Enablement"
     enabled: true
     domain: vertical
     modality: [text, tools]

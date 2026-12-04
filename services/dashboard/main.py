@@ -82,13 +82,13 @@ async def dashboard(request: Request):
     skill_roi = get_skill_roi()
     
     return templates.TemplateResponse(
+        request,
         "dashboard.html",
         {
-            "request": request,
             "metrics": metrics,
             "skill_roi": skill_roi,
-            "timestamp": datetime.utcnow().isoformat()
-        }
+            "timestamp": datetime.utcnow().isoformat(),
+        },
     )
 
 

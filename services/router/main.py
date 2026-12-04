@@ -3,10 +3,10 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import redis
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -64,7 +64,10 @@ def score_skill(skill_id: str, benchmarks: dict, weights: dict) -> float:
 
 
 @app.post("/v1/route")
-async def route_task(task: TaskSpec, candidate_skills: List[str] = None):
+async def route_task(
+    task: TaskSpec,
+    candidate_skills: Optional[List[str]] = Query(default=None),
+):
     if not candidate_skills:
         raise HTTPException(
             status_code=400,
